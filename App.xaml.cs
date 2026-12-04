@@ -19,7 +19,6 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         // Ресурсы App.xaml уже загружены, окно ещё не создано: тема применяется без «мигания» цветов.
-        Theme.Register();
         Theme.Apply(Store.Settings.ThemeId);
         base.OnStartup(e);
     }

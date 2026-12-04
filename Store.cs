@@ -50,6 +50,8 @@ public class AppSettings
     public bool DnsV6 { get; set; } = true;
     public string[] DnsCustom { get; set; } = new[] { "", "", "", "" };
     // Оформление и маршрут
+    public double UiScale { get; set; } = 1.0;
+    public bool SoundOn { get; set; } = true;
     public string ThemeId { get; set; } = "violet";
     public string[] CustomTheme { get; set; } = null;
     public string RoutePath { get; set; } = "sys";

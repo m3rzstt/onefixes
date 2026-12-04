@@ -85,11 +85,13 @@ public partial class MainWindow
                 Store.SaveSettings();
                 RiotDel.IsEnabled = IsCustom(_server);
                 UpdateActiveUi();
+                ClearRouteSuggestions();
             };
             RiotServers.Children.Add(rb);
         }
         RiotDel.IsEnabled = IsCustom(_server);
         UpdateActiveUi();
+        ClearRouteSuggestions();
         RiotNote.Text = _server == null
             ? "Для этого региона нет адресов — добавьте свой ниже."
             : $"Адрес: {_server.Host}. " + (_game == "VALORANT" && _server.Host.EndsWith(".amazonaws.com")
@@ -225,119 +227,6 @@ public partial class MainWindow
             if (nums.Count >= 3) return (nums[2], loss); // минимум, максимум, среднее
         }
         return (double.NaN, loss);
-    }
-
-    async void RiotRoute_Click(object s, RoutedEventArgs e)
-    {
-        if (!NeedServer()) return;
-        await Exclusive("Настройка маршрута", async ct =>
-        {
-            var host = _server.Host;
-            var ip = await NetTools.Resolve(host, true);
-            if (ip == null)
-            {
-                ShowToast(ToastKind.Error, "Адрес не определяется", "Не удалось получить IPv4-адрес сервера. Проверьте имя или задайте свой адрес.");
-                return;
-            }
-            var ips = ip.ToString();
-
-            var ads = await Task.Run(() => NetTools.GetAdapters());
-            var cands = ads.Where(a => a.Gateway != null && a.Index > 0).ToList();
-            if (cands.Count < 2)
-            {
-                await InfoAsync("Для маршрута нет оснований",
-                    "Статический маршрут имеет смысл, когда в системе одновременно активны минимум два адаптера со шлюзом (например, Ethernet и Wi-Fi) и трафик идёт не через лучший из них.\n\n" +
-                    $"Сейчас такой адаптер один{(cands.Count == 1 ? ": «" + cands[0].Name + "»" : "")}, поэтому добавление маршрута ничего не изменит. Настройки не менялись.");
-                return;
-            }
-            if (Store.Routes().Any(r => r.Ip == ips))
-            {
-                await InfoAsync("Маршрут уже добавлен",
-                    $"Для {ips} уже есть маршрут, добавленный программой. Отмените его кнопкой «Отменить маршруты», если хотите настроить заново.");
-                return;
-            }
-
-            int? cur = await NetTools.RouteInterface(ips);
-            var trial = cands.Where(a => cur == null || a.Index != cur).ToList();
-            if (trial.Count == 0)
-            {
-                await InfoAsync("Для маршрута нет оснований", "Весь трафик к этому серверу уже идёт через единственный подходящий адаптер.");
-                return;
-            }
-
-            if (!await ConfirmAsync("Измерить пути через адаптеры?",
-                    "Чтобы сравнить пути, программа временно (до конца замера, около минуты) добавит маршруты до сервера через каждый адаптер, измерит пинг и сразу удалит их. Для этого потребуется подтверждение прав администратора. Постоянные маршруты на этом шаге не создаются.",
-                    "Измерить")) return;
-
-            // Один запрос UAC: базовый замер + замеры через каждого кандидата
-            var sb = new StringBuilder($"echo ==BASE& ping -n 6 -w 1500 {ips}");
-            for (int i = 0; i < trial.Count; i++)
-            {
-                var a = trial[i];
-                sb.Append($" & echo ==C{i}& (route add {ips} mask 255.255.255.255 {a.Gateway} metric 1 if {a.Index} >nul && ping -n 6 -w 1500 {ips}) & route delete {ips} mask 255.255.255.255 {a.Gateway} >nul 2>&1");
-            }
-            Ui.SetProgress(RiotProgress, 20);
-            var res = await Shell.RunAsync(sb.ToString(), Elev.Required, ct);
-            Ui.SetProgress(RiotProgress, 90);
-            if (!CheckResult(res, "Не удалось выполнить замеры", "Проверьте права администратора и повторите.")) return;
-
-            var blocks = new Dictionary<string, List<string>>();
-            string curKey = null;
-            foreach (var line in res.Output.Split('\n'))
-            {
-                var t = line.Trim();
-                if (t.StartsWith("==")) { curKey = t[2..]; blocks[curKey] = new List<string>(); }
-                else if (curKey != null) blocks[curKey].Add(t);
-            }
-            var baseRes = blocks.ContainsKey("BASE") ? ParsePing(blocks["BASE"]) : null;
-            if (baseRes == null || double.IsNaN(baseRes.Value.avg))
-            {
-                await InfoAsync("Оценить маршрут нельзя",
-                    "Сервер не отвечает на ICMP-запросы, поэтому сравнить пути по задержке невозможно. Маршрут не добавлялся — оснований для него нет.");
-                return;
-            }
-
-            (AdapterInfo ad, double avg, double loss)? best = null;
-            for (int i = 0; i < trial.Count; i++)
-            {
-                if (!blocks.TryGetValue("C" + i, out var b)) continue;
-                var r = ParsePing(b);
-                if (r == null || double.IsNaN(r.Value.avg)) continue;
-                if (best == null || r.Value.avg < best.Value.avg) best = (trial[i], r.Value.avg, r.Value.loss);
-            }
-            var bs = baseRes.Value;
-            string curName = cur != null ? (ads.FirstOrDefault(a => a.Index == cur)?.Name ?? $"интерфейс {cur}") : "текущий путь";
-
-            bool better = best != null && best.Value.avg <= bs.avg * 0.85 && bs.avg - best.Value.avg >= 3
-                          && best.Value.loss <= bs.loss;
-            if (!better)
-            {
-                var other = best != null ? $"\nЧерез «{best.Value.ad.Name}»: {best.Value.avg:0} мс, потери {best.Value.loss:0}%." : "";
-                await InfoAsync("Для маршрута нет оснований",
-                    $"Текущий путь ({curName}): {bs.avg:0} мс, потери {bs.loss:0}%.{other}\n\nАльтернативный путь не даёт заметного выигрыша, поэтому маршрут не добавлялся. Настройки не менялись.");
-                return;
-            }
-
-            var cand = best.Value;
-            var cmd = $"route -p add {ips} mask 255.255.255.255 {cand.ad.Gateway} metric 1 if {cand.ad.Index}";
-            var body =
-                $"Сервер: {host} ({ips})\n" +
-                $"Сейчас ({curName}): {bs.avg:0} мс, потери {bs.loss:0}%\n" +
-                $"Через «{cand.ad.Name}» (шлюз {cand.ad.Gateway}): {cand.avg:0} мс, потери {cand.loss:0}%\n\n" +
-                $"Команда:\n{cmd}\n\n" +
-                "Маршрут постоянный и сохранится после перезагрузки. Его можно отменить кнопкой «Отменить маршруты». " +
-                "Замер сделан по ICMP — улучшение пинга в самой игре не гарантируется.";
-            if (!await ConfirmAsync("Добавить маршрут?", body, "Добавить маршрут")) return;
-
-            var add = await Shell.RunAsync(cmd, Elev.Required, ct);
-            if (!CheckResult(add, "Не удалось добавить маршрут", "Проверьте права администратора и повторите.")) return;
-
-            var routes = Store.Routes();
-            routes.Add(new SavedRoute { Host = host, Ip = ips, Gateway = cand.ad.Gateway, IfIndex = cand.ad.Index, Added = DateTime.Now });
-            Store.SaveRoutes(routes);
-            Ui.SetProgress(RiotProgress, 100);
-            ShowToast(ToastKind.Success, "Маршрут добавлен", "Маршрут сохранён. Отменить его можно кнопкой «Отменить маршруты».");
-        }, cancelable: false);
     }
 
     async void RiotUndo_Click(object s, RoutedEventArgs e)

@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitUiExtras();
         _pages = new()
         {
             ["home"] = PageHome, ["dns"] = PageDns, ["riot"] = PageRiot, ["clean"] = PageClean,

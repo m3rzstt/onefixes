@@ -38,15 +38,15 @@ public static class Theme
     public static string CurrentId { get; private set; } = "violet";
     public static bool IsLight { get; private set; }
 
-    /// <summary>Регистрирует кисти в ресурсах приложения. Вызывать один раз после загрузки App.xaml.</summary>
-    public static void Register()
+    /// <summary>
+    /// Кисти кода (Theme.Text, Ui.Accent…) меняются на месте и никогда не попадают в ресурсы: WPF замораживает
+    /// кисти, лежащие в ResourceDictionary, и изменить их потом нельзя. Для XAML при каждой смене темы
+    /// в ресурсах создаются НОВЫЕ кисти с теми же ключами — {DynamicResource} подхватывает их сам.
+    /// </summary>
+    static void Put(string name, SolidColorBrush own, Color c)
     {
-        var r = Application.Current.Resources;
-        r["BgBrush"] = Bg; r["SurfaceBrush"] = Surface; r["Surface2Brush"] = Surface2; r["Surface3Brush"] = Surface3;
-        r["LineBrush"] = Line; r["TextBrush"] = Text; r["Text2Brush"] = Text2; r["MutedBrush"] = Muted;
-        r["HintBrush"] = Hint; r["AccentBrush"] = Accent; r["AccentDimBrush"] = AccentDim; r["OnAccentBrush"] = OnAccent;
-        r["GoodBrush"] = Good; r["BadBrush"] = Bad; r["WarnBrush"] = Warn;
-        r["TrackBrush"] = Track; r["ThumbBrush"] = Thumb; r["HoverBrush"] = Hover;
+        try { own.Color = c; } catch (InvalidOperationException) { /* кисть заморожена — оставляем как есть */ }
+        Application.Current.Resources[name + "Brush"] = new SolidColorBrush(c);
     }
 
     // ---------- Список тем ----------
@@ -86,16 +86,19 @@ public static class Theme
         var s2 = Mix(sf, tx, 0.035);
         var line = Mix(sf, tx, 0.09);
 
-        Bg.Color = bg; Surface.Color = sf; Surface2.Color = s2; Surface3.Color = s3; Line.Color = line;
-        Text.Color = tx; Text2.Color = Mix(tx, mu, 0.3); Muted.Color = mu; Hint.Color = Mix(s3, mu, 0.6);
-        Accent.Color = ac; AccentDim.Color = Mix(ac, sf, 0.35);
-        OnAccent.Color = Contrast(ac, Color.FromRgb(0x10, 0x10, 0x14)) >= Contrast(ac, Colors.White)
+        var text2 = Mix(tx, mu, 0.3);
+        var on = Contrast(ac, Color.FromRgb(0x10, 0x10, 0x14)) >= Contrast(ac, Colors.White)
             ? Color.FromRgb(0x10, 0x10, 0x14) : Colors.White;
-        Good.Color = light ? Color.FromRgb(0x16, 0xA3, 0x4A) : Color.FromRgb(0x4A, 0xDE, 0x80);
-        Bad.Color = light ? Color.FromRgb(0xDC, 0x26, 0x26) : Color.FromRgb(0xF8, 0x71, 0x71);
-        Warn.Color = light ? Color.FromRgb(0xD9, 0x77, 0x06) : Color.FromRgb(0xFB, 0xBF, 0x24);
-        Track.Color = Mix(s2, line, 0.5); Thumb.Color = Mix(line, mu, 0.18);
-        Hover.Color = light ? Colors.Black : Colors.White;
+
+        Put("Bg", Bg, bg); Put("Surface", Surface, sf); Put("Surface2", Surface2, s2); Put("Surface3", Surface3, s3);
+        Put("Line", Line, line);
+        Put("Text", Text, tx); Put("Text2", Text2, text2); Put("Muted", Muted, mu); Put("Hint", Hint, Mix(s3, mu, 0.6));
+        Put("Accent", Accent, ac); Put("AccentDim", AccentDim, Mix(ac, sf, 0.35)); Put("OnAccent", OnAccent, on);
+        Put("Good", Good, light ? Color.FromRgb(0x16, 0xA3, 0x4A) : Color.FromRgb(0x4A, 0xDE, 0x80));
+        Put("Bad", Bad, light ? Color.FromRgb(0xDC, 0x26, 0x26) : Color.FromRgb(0xF8, 0x71, 0x71));
+        Put("Warn", Warn, light ? Color.FromRgb(0xD9, 0x77, 0x06) : Color.FromRgb(0xFB, 0xBF, 0x24));
+        Put("Track", Track, Mix(s2, line, 0.5)); Put("Thumb", Thumb, Mix(line, mu, 0.18));
+        Put("Hover", Hover, light ? Colors.Black : Colors.White);
 
         // Цвет для эффектов свечения (DropShadowEffect не принимает кисть)
         Application.Current.Resources["AccentColor"] = ac;

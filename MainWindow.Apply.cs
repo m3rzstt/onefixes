@@ -11,6 +11,7 @@ public class PathChoice
     public string Key = "", Label = "", Sub = "", Caption = "";
     public AdapterInfo Adapter;
     public RouteNode Node;
+    public string Gateway;        // ручной шлюз; если пусто — шлюз адаптера
     public Func<string> Target;   // что пинговать в реальном времени
     public TextBlock Ping;
 }
@@ -83,6 +84,7 @@ public partial class MainWindow
     List<PathChoice> _paths = new();
     PathChoice _path;
     string _nodeAdapter = "";
+    List<AdapterInfo> _routeAdapters = new();
     Sparkline _spark;
     int _liveSent, _liveLost;
     bool _liveBusy;
@@ -104,6 +106,7 @@ public partial class MainWindow
     async Task RefreshRoutePaths()
     {
         var ads = (await Task.Run(() => NetTools.GetAdapters())).Where(a => a.Gateway != null && a.Index > 0).ToList();
+        _routeAdapters = ads;
         var st = Store.Settings;
 
         var list = new List<PathChoice>
@@ -138,6 +141,7 @@ public partial class MainWindow
         _path = list.FirstOrDefault(p => p.Key == st.RoutePath) ?? list[0];
         BuildPathRows();
         BuildNodeAdapterChips(ads);
+        BuildManualAdapterChips(ads);
     }
 
     void BuildPathRows()
@@ -363,10 +367,10 @@ public partial class MainWindow
     static string IfName(List<AdapterInfo> ads, int? idx) =>
         idx == null ? "—" : ads.FirstOrDefault(a => a.Index == idx)?.Name ?? $"интерфейс {idx}";
 
-    async Task ApplyServer()
+    async Task ApplyServer(PathChoice custom = null)
     {
         var sv = _server;
-        var path = _path ?? _paths.FirstOrDefault();
+        var path = custom ?? _path ?? _paths.FirstOrDefault();
         if (path == null)
         {
             ShowToast(ToastKind.Warning, "Выберите путь", "Список путей ещё не загружен — повторите через секунду.");
@@ -420,6 +424,7 @@ public partial class MainWindow
             var adsNow = await Task.Run(() => NetTools.GetAdapters());
             bool wantRoute = path.Key != "sys";
             AdapterInfo ad = null;
+            string gw = null;   // следующий узел: ручной шлюз или шлюз адаптера
             if (wantRoute)
             {
                 var adName = path.Adapter?.Name ?? path.Node?.Adapter;
@@ -430,26 +435,27 @@ public partial class MainWindow
                         ShowToast(ToastKind.Warning, "Путь недоступен", $"Адаптер «{adName}» сейчас не активен.");
                     return;
                 }
+                gw = string.IsNullOrWhiteSpace(path.Gateway) ? ad.Gateway : path.Gateway.Trim();
             }
 
             var allRoutes = Store.Routes();
             var oldApplied = allRoutes.Where(r => r.Applied).ToList();
             var sameOld = oldApplied.FirstOrDefault(r => r.Ip == ips);
             int? curIf = await NetTools.RouteInterface(ips);
-            bool alreadyThere = wantRoute && sameOld != null && sameOld.Gateway == ad.Gateway && sameOld.IfIndex == ad.Index;
-            bool nativeSame = wantRoute && sameOld == null && curIf != null && curIf == ad.Index;
+            bool alreadyThere = wantRoute && sameOld != null && sameOld.Gateway == gw && sameOld.IfIndex == ad.Index;
+            bool nativeSame = wantRoute && string.IsNullOrWhiteSpace(path.Gateway) && sameOld == null && curIf != null && curIf == ad.Index;
             bool addRoute = wantRoute && !alreadyThere && !nativeSame;
 
             var cmds = new List<string>();
             foreach (var r in oldApplied.Where(r => !(alreadyThere && r.Ip == ips)))
                 cmds.Add($"(route delete {r.Ip} mask 255.255.255.255 {r.Gateway} >nul 2>&1)");
             if (addRoute)
-                cmds.Add($"route -p add {ips} mask 255.255.255.255 {ad.Gateway} metric 1 if {ad.Index}");
+                cmds.Add($"route -p add {ips} mask 255.255.255.255 {gw} metric 1 if {ad.Index}");
             else if (cmds.Count > 0)
                 cmds.Add("ver >nul");   // удаление уже снятого маршрута не должно считаться ошибкой
 
             string plan =
-                addRoute ? $"route -p add {ips} … через «{ad.Name}» (шлюз {ad.Gateway})" +
+                addRoute ? $"route -p add {ips} … через «{ad.Name}» (шлюз {gw})" +
                            (oldApplied.Count > 0 ? "; прежний маршрут будет заменён" : "")
                 : alreadyThere ? $"маршрут через «{ad.Name}» уже проложен"
                 : nativeSame ? $"трафик и так идёт через «{ad.Name}» — отдельный маршрут не нужен"
@@ -487,7 +493,7 @@ public partial class MainWindow
                 var routes = Store.Routes();
                 routes.RemoveAll(r => r.Applied && !(alreadyThere && r.Ip == ips));
                 if (addRoute)
-                    routes.Add(new SavedRoute { Host = sv.Host, Ip = ips, Gateway = ad.Gateway, IfIndex = ad.Index, Added = DateTime.Now, Applied = true });
+                    routes.Add(new SavedRoute { Host = sv.Host, Ip = ips, Gateway = gw, IfIndex = ad.Index, Added = DateTime.Now, Applied = true });
                 Store.SaveRoutes(routes);
             }
             Ui.SetProgress(ApplyProgress, 62);
@@ -533,7 +539,7 @@ public partial class MainWindow
             Store.Settings.Active = new ActiveConn
             {
                 Game = _game, Name = sv.Name, Host = sv.Host, Ip = ips,
-                Via = wantRoute ? ad.Name : "системный путь", Gateway = ad?.Gateway ?? "",
+                Via = wantRoute ? (string.IsNullOrWhiteSpace(path.Gateway) ? ad.Name : $"{ad.Name}, шлюз {gw}") : "системный путь", Gateway = gw ?? "",
                 Routed = addRoute || alreadyThere, Since = DateTime.Now
             };
             Store.SaveSettings();
