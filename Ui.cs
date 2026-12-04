@@ -126,7 +126,7 @@ public static class Ui
         }
     }
 
-    public static void Pulse(UIElement e, bool on)
+    public static void Pulse(FrameworkElement e, bool on)
     {
         if (on)
         {

@@ -259,7 +259,7 @@ public static class NetTools
             using var udp = new UdpClient(srv.AddressFamily);
             var sw = Stopwatch.StartNew();
             await udp.SendAsync(data, data.Length, new IPEndPoint(srv, 53));
-            var rec = udp.ReceiveAsync().AsTask();
+            var rec = udp.ReceiveAsync();
             var done = await Task.WhenAny(rec, Task.Delay(timeoutMs));
             if (done != rec) return null;
             var res = rec.Result.Buffer;
