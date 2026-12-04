@@ -248,7 +248,7 @@ public partial class MainWindow
     void InitSettings()
     {
         SetPing.Text = Store.Settings.PingTarget;
-        SetVersion.Text = "onefixes 1.0.0 · данные: " + Store.Dir;
+        SetVersion.Text = "onefixes 1.1.0 · данные: " + Store.Dir;
         bool admin = Shell.IsAdmin;
         SetAdminText.Text = admin
             ? "Программа запущена от администратора: подтверждения Windows для сетевых операций не потребуются."

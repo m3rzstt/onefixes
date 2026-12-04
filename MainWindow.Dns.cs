@@ -15,6 +15,13 @@ public partial class MainWindow
         new("cf", "Cloudflare", new[] { "1.1.1.1", "1.0.0.1" }, new[] { "2606:4700:4700::1111", "2606:4700:4700::1001" }),
         new("g", "Google DNS", new[] { "8.8.8.8", "8.8.4.4" }, new[] { "2001:4860:4860::8888", "2001:4860:4860::8844" }),
         new("q9", "Quad9", new[] { "9.9.9.9", "149.112.112.112" }, new[] { "2620:fe::fe", "2620:fe::9" }),
+        new("od", "OpenDNS", new[] { "208.67.222.222", "208.67.220.220" }, new[] { "2620:119:35::35", "2620:119:53::53" }),
+        new("ag", "AdGuard DNS", new[] { "94.140.14.14", "94.140.15.15" }, new[] { "2a10:50c0::ad1:ff", "2a10:50c0::ad2:ff" }),
+        new("ya", "Яндекс DNS", new[] { "77.88.8.8", "77.88.8.1" }, new[] { "2a02:6b8::feed:0ff", "2a02:6b8:0:1::feed:0ff" }),
+        new("cb", "CleanBrowsing", new[] { "185.228.168.9", "185.228.169.9" }, Array.Empty<string>()),
+        new("cm", "Comodo Secure", new[] { "8.26.56.26", "8.20.247.20" }, Array.Empty<string>()),
+        new("cd", "Control D", new[] { "76.76.2.0", "76.76.10.0" }, new[] { "2606:1a40::", "2606:1a40:1::" }),
+        new("dw", "DNS.WATCH", new[] { "84.200.69.80", "84.200.70.40" }, Array.Empty<string>()),
         new("auto", "Автоматически", Array.Empty<string>(), Array.Empty<string>()),
         new("custom", "Свой DNS", Array.Empty<string>(), Array.Empty<string>())
     };
@@ -22,9 +29,12 @@ public partial class MainWindow
     AdapterInfo _dnsAdapter;
     DnsProv _dnsProv;
 
+    readonly Dictionary<string, TextBlock> _dnsPing = new();
+
     void BuildProviders()
     {
         DnsProviders.Children.Clear();
+        _dnsPing.Clear();
         foreach (var p in Provs)
         {
             var rb = new RadioButton
@@ -41,21 +51,62 @@ public partial class MainWindow
                          : $"{p.V4[0]} / {p.V4[1]}", 11.5, Ui.Muted);
             sub.Margin = new Thickness(0, 4, 0, 0);
             sp.Children.Add(sub);
+            if (p.V4.Length > 0)
+            {
+                var ping = Ui.T("пинг…", 11.5, Ui.Muted);
+                ping.Margin = new Thickness(0, 4, 0, 0);
+                sp.Children.Add(ping);
+                _dnsPing[p.Id] = ping;
+            }
             rb.Content = sp;
             rb.Checked += (s, e) =>
             {
                 _dnsProv = p;
+                Store.Settings.DnsProvider = p.Id;
+                Store.SaveSettings();
                 DnsCustom.Visibility = p.Id == "custom" ? Visibility.Visible : Visibility.Collapsed;
                 if (p.Id == "custom") Ui.FadeIn(DnsCustom, 200, 6);
             };
+            if (p.Id == Store.Settings.DnsProvider) rb.IsChecked = true;
             DnsProviders.Children.Add(rb);
         }
+    }
+
+    bool _dnsPinging;
+
+    /// <summary>Пингует все DNS-серверы и показывает результат на карточках.</summary>
+    async Task PingDnsProviders()
+    {
+        if (_dnsPinging) return;
+        _dnsPinging = true;
+        try
+        {
+            foreach (var t in _dnsPing.Values) { t.Text = "пинг…"; t.Foreground = Ui.Muted; }
+            await Task.WhenAll(Provs.Where(p => p.V4.Length > 0).Select(async p =>
+            {
+                var icmp = await NetTools.IcmpOnce(p.V4[0], 1500);
+                var q = await NetTools.DnsQuery(p.V4[0], "example.com", 1500);
+                if (!_dnsPing.TryGetValue(p.Id, out var tb)) return;
+                if (icmp.HasValue || q.HasValue)
+                {
+                    tb.Text = (icmp.HasValue ? $"пинг {icmp:0} мс" : "пинг —") + (q.HasValue ? $" · DNS {q:0} мс" : "");
+                    tb.Foreground = Ui.PingColor(icmp ?? q.Value);
+                }
+                else
+                {
+                    tb.Text = "нет ответа";
+                    tb.Foreground = Ui.Bad;
+                }
+            }));
+        }
+        catch { }
+        finally { _dnsPinging = false; }
     }
 
     async Task RefreshDns()
     {
         var ads = await Task.Run(() => NetTools.GetAdapters());
-        var keep = _dnsAdapter?.Name;
+        var keep = _dnsAdapter?.Name ?? Store.Settings.DnsAdapter;
         var sel = ads.FirstOrDefault(a => a.Name == keep) ?? NetTools.GetPrimary(ads) ?? ads.FirstOrDefault();
 
         DnsAdapters.Children.Clear();
@@ -73,6 +124,8 @@ public partial class MainWindow
             rb.Checked += (s, e) =>
             {
                 _dnsAdapter = (AdapterInfo)((FrameworkElement)s).Tag;
+                Store.Settings.DnsAdapter = _dnsAdapter.Name;
+                Store.SaveSettings();
                 ShowDnsCurrent();
             };
             DnsAdapters.Children.Add(rb);
@@ -129,7 +182,11 @@ public partial class MainWindow
         return true;
     }
 
-    async void DnsRefresh_Click(object s, RoutedEventArgs e) => await RefreshDns();
+    async void DnsRefresh_Click(object s, RoutedEventArgs e)
+    {
+        await RefreshDns();
+        _ = PingDnsProviders();
+    }
 
     async void DnsApply_Click(object s, RoutedEventArgs e)
     {

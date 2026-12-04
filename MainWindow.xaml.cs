@@ -36,7 +36,10 @@ public partial class MainWindow : Window
         foreach (var p in _pages.Values) p.Visibility = Visibility.Collapsed;
         PageHome.Visibility = Visibility.Visible;
 
+        RestoreWindow();
         Loaded += OnLoaded;
+        Closing += (a, b) => SaveUi();
+        SessionEnding += (a, b) => SaveUi();
         StateChanged += (s, e) =>
             RootGrid.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         PreviewKeyDown += (s, e) =>
@@ -52,11 +55,17 @@ public partial class MainWindow : Window
     async void OnLoaded(object s, RoutedEventArgs e)
     {
         Ui.FadeIn(PageHome, 320, 12);
+        var st = Store.Settings;
+        DnsV4.IsChecked = st.DnsV4;
+        DnsV6.IsChecked = st.DnsV6;
+        var c = st.DnsCustom ?? new string[4];
+        DnsC1.Text = c.Length > 0 ? c[0] : ""; DnsC2.Text = c.Length > 1 ? c[1] : "";
+        DnsC3.Text = c.Length > 2 ? c[2] : ""; DnsC4.Text = c.Length > 3 ? c[3] : "";
         BuildProviders();
         BuildRiot();
         BuildClean();
         InitSettings();
-        TestHost.Text = Store.Settings.PingTarget;
+        TestHost.Text = string.IsNullOrWhiteSpace(st.TestHost) ? st.PingTarget : st.TestHost;
 
         _statusTimer.Tick += async (a, b) => await RefreshStatus();
         _statusTimer.Start();
@@ -65,7 +74,42 @@ public partial class MainWindow : Window
 
         await RefreshStatus();
         await RefreshDns();
+        _ = PingDnsProviders();
+        _ = RefreshRouteAdapters();
         await RefreshTools();
+    }
+
+    // ---------- Сохранение состояния между запусками ----------
+
+    void RestoreWindow()
+    {
+        var st = Store.Settings;
+        if (!st.HasWindow || st.WinWidth < MinWidth || st.WinHeight < MinHeight) return;
+        double vl = SystemParameters.VirtualScreenLeft, vt = SystemParameters.VirtualScreenTop;
+        double vr = vl + SystemParameters.VirtualScreenWidth, vb = vt + SystemParameters.VirtualScreenHeight;
+        if (st.WinLeft < vl - 50 || st.WinTop < vt - 50 || st.WinLeft > vr - 120 || st.WinTop > vb - 120) return;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = st.WinLeft; Top = st.WinTop; Width = st.WinWidth; Height = st.WinHeight;
+    }
+
+    void SaveUi()
+    {
+        try
+        {
+            var st = Store.Settings;
+            st.DnsV4 = DnsV4.IsChecked == true;
+            st.DnsV6 = DnsV6.IsChecked == true;
+            st.DnsCustom = new[] { DnsC1.Text.Trim(), DnsC2.Text.Trim(), DnsC3.Text.Trim(), DnsC4.Text.Trim() };
+            st.TestHost = TestHost.Text.Trim();
+            var b = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+            if (!b.IsEmpty && b.Width > 0)
+            {
+                st.HasWindow = true;
+                st.WinLeft = b.Left; st.WinTop = b.Top; st.WinWidth = b.Width; st.WinHeight = b.Height;
+            }
+            Store.SaveSettings();
+        }
+        catch { }
     }
 
     // ---------- Окно ----------
@@ -113,7 +157,8 @@ public partial class MainWindow : Window
         switch (name)
         {
             case "home": _ = RefreshStatus(); break;
-            case "dns": _ = RefreshDns(); break;
+            case "dns": _ = RefreshDns(); _ = PingDnsProviders(); break;
+            case "riot": _ = RefreshRouteAdapters(); break;
             case "tools": _ = RefreshTools(); break;
             case "settings": InitSettings(); break;
         }
@@ -139,7 +184,7 @@ public partial class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Top,
             Child = new TextBlock
             {
-                Text = glyph, FontFamily = Ui.IconFont, FontSize = 12, Foreground = brush,
+                Text = glyph, FontFamily = Ui.IconFont, FontStyle = FontStyles.Normal, FontSize = 12, Foreground = brush,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             }
         };

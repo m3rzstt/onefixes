@@ -16,6 +16,21 @@ public class AppSettings
     public string PingTarget { get; set; } = "1.1.1.1";
     public string LastGame { get; set; } = "VALORANT";
     public List<ServerEntry> CustomServers { get; set; } = new();
+
+    // Всё ниже запоминается между запусками и перезагрузками
+    public string DnsProvider { get; set; } = "";
+    public string DnsAdapter { get; set; } = "";
+    public bool DnsV4 { get; set; } = true;
+    public bool DnsV6 { get; set; } = true;
+    public string[] DnsCustom { get; set; } = new[] { "", "", "", "" };
+    public string LastRegion { get; set; } = "";
+    public string LastServer { get; set; } = "";
+    public string TestHost { get; set; } = "";
+    public bool HasWindow { get; set; }
+    public double WinLeft { get; set; }
+    public double WinTop { get; set; }
+    public double WinWidth { get; set; }
+    public double WinHeight { get; set; }
 }
 
 public class DnsSnapshot
@@ -41,7 +56,7 @@ public static class Store
 {
     public static readonly string Dir =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "onefixes");
-    public static string ServersPath => Path.Combine(Dir, "servers.json");
+    public static string ServersPath => Path.Combine(Dir, "servers-v2.json");
 
     static readonly JsonSerializerOptions Opt = new()
     {
@@ -104,21 +119,52 @@ public static class Store
         if (list == null)
         {
             list = Defaults();
-            Save("servers.json", list);
+            Save("servers-v2.json", list);
         }
         var all = new List<ServerEntry>(list);
         all.AddRange(Settings.CustomServers);
         return all;
     }
 
-    // Адреса Riot не вшиты «из головы» как IP: используются имена хостов, которые программа
-    // разрешает через DNS в момент проверки. Если имя не разрешается — это видно в результатах,
-    // а список можно поправить в servers.json или добавить свой адрес в интерфейсе.
+    // Серверы. Для League of Legends — имена хостов клиента. Для VALORANT Riot не публикует адреса
+    // игровых серверов, поэтому здесь точки замера AWS в тех же городах (публичные адреса
+    // dynamodb.<регион>.amazonaws.com): они показывают задержку и маршрут до облачного региона,
+    // но это не сами игровые серверы Riot. Реальный адрес своего матча можно добавить вручную.
     static List<ServerEntry> Defaults()
     {
         var l = new List<ServerEntry>();
         void Lol(string region, string name, string host) =>
             l.Add(new ServerEntry { Game = "LoL", Region = region, Name = name, Host = host });
+        void Val(string region, string city, string awsRegion) =>
+            l.Add(new ServerEntry { Game = "VALORANT", Region = region, Name = city,
+                                    Host = $"dynamodb.{awsRegion}.amazonaws.com" });
+
+        // VALORANT
+        Val("EU", "Франкфурт", "eu-central-1");
+        Val("EU", "Стокгольм", "eu-north-1");
+        Val("EU", "Париж", "eu-west-3");
+        Val("EU", "Лондон", "eu-west-2");
+        Val("EU", "Дублин", "eu-west-1");
+        Val("EU", "Милан", "eu-south-1");
+        Val("EU", "Мадрид", "eu-south-2");
+        Val("EU", "Бахрейн", "me-south-1");
+        Val("NA", "Северная Вирджиния", "us-east-1");
+        Val("NA", "Огайо", "us-east-2");
+        Val("NA", "Орегон", "us-west-2");
+        Val("NA", "Северная Калифорния", "us-west-1");
+        Val("NA", "Канада", "ca-central-1");
+        Val("LATAM", "Северная Вирджиния", "us-east-1");
+        Val("LATAM", "Сан-Паулу", "sa-east-1");
+        Val("BR", "Сан-Паулу", "sa-east-1");
+        Val("AP", "Сингапур", "ap-southeast-1");
+        Val("AP", "Токио", "ap-northeast-1");
+        Val("AP", "Мумбаи", "ap-south-1");
+        Val("AP", "Сидней", "ap-southeast-2");
+        Val("AP", "Гонконг", "ap-east-1");
+        Val("KR", "Сеул", "ap-northeast-2");
+        l.Add(new ServerEntry { Game = "VALORANT", Region = "Общие", Name = "Riot Auth", Host = "auth.riotgames.com" });
+
+        // League of Legends
         Lol("EUW", "Европа (Запад)", "prod.euw1.lol.riotgames.com");
         Lol("EUNE", "Европа (Север и Восток)", "prod.eun1.lol.riotgames.com");
         Lol("NA", "Северная Америка", "prod.na2.lol.riotgames.com");
@@ -131,7 +177,6 @@ public static class Store
         Lol("OCE", "Океания", "prod.oc1.lol.riotgames.com");
         Lol("JP", "Япония", "prod.jp1.lol.riotgames.com");
         l.Add(new ServerEntry { Game = "LoL", Region = "Общие", Name = "Riot Auth", Host = "auth.riotgames.com" });
-        l.Add(new ServerEntry { Game = "VALORANT", Region = "Общие", Name = "Riot Auth", Host = "auth.riotgames.com" });
         return l;
     }
 }

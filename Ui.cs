@@ -20,6 +20,7 @@ public static class Ui
         Surface = B("#17171C"), Surface2 = B("#1E1E25"), Line = B("#2A2A33");
 
     public static readonly FontFamily IconFont = new("Segoe MDL2 Assets");
+    public static readonly FontFamily HeadFont = new("Bahnschrift, Segoe UI Semibold, Segoe UI");
 
     public static Brush PingColor(double ms) => ms < 60 ? Good : ms < 120 ? Warn : Bad;
     public static Brush LossColor(double pct) => pct <= 0.01 ? Good : pct < 5 ? Warn : Bad;
@@ -34,7 +35,16 @@ public static class Ui
             Foreground = fg ?? Text,
             TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap
         };
-        if (w.HasValue) t.FontWeight = w.Value;
+        if (w.HasValue)
+        {
+            // Жирный текст — это заголовок: особый шрифт, без курсива
+            t.FontWeight = w.Value >= FontWeights.SemiBold ? FontWeights.Bold : w.Value;
+            if (w.Value >= FontWeights.SemiBold)
+            {
+                t.FontFamily = HeadFont;
+                t.FontStyle = FontStyles.Normal;
+            }
+        }
         return t;
     }
 
@@ -42,6 +52,7 @@ public static class Ui
     {
         Text = glyph,
         FontFamily = IconFont,
+        FontStyle = FontStyles.Normal,
         FontSize = size,
         Foreground = fg ?? Accent,
         VerticalAlignment = VerticalAlignment.Center
