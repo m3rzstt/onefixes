@@ -39,7 +39,7 @@ public partial class MainWindow : Window
         RestoreWindow();
         Loaded += OnLoaded;
         Closing += (a, b) => SaveUi();
-        SessionEnding += (a, b) => SaveUi();
+        Application.Current.SessionEnding += (a, b) => SaveUi();
         StateChanged += (s, e) =>
             RootGrid.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         PreviewKeyDown += (s, e) =>
