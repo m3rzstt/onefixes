@@ -84,10 +84,12 @@ public partial class MainWindow
                 Store.Settings.LastRegion = _server.Region;
                 Store.SaveSettings();
                 RiotDel.IsEnabled = IsCustom(_server);
+                UpdateActiveUi();
             };
             RiotServers.Children.Add(rb);
         }
         RiotDel.IsEnabled = IsCustom(_server);
+        UpdateActiveUi();
         RiotNote.Text = _server == null
             ? "Для этого региона нет адресов — добавьте свой ниже."
             : $"Адрес: {_server.Host}. " + (_game == "VALORANT" && _server.Host.EndsWith(".amazonaws.com")
@@ -359,87 +361,18 @@ public partial class MainWindow
             var failed = Regex.Matches(res.Output, @"FAIL:(\S+)").Select(m => m.Groups[1].Value).ToHashSet();
             var left = routes.Where(r => failed.Contains(r.Ip)).ToList();
             Store.SaveRoutes(left);
+            var act = Store.Settings.Active;
+            if (act != null && act.Routed && !left.Any(r => r.Ip == act.Ip))
+            {
+                Store.Settings.Active = null;
+                Store.SaveSettings();
+            }
+            UpdateActiveUi();
             if (left.Count == 0)
                 ShowToast(ToastKind.Success, "Настройки восстановлены", "Исходная конфигурация сети восстановлена.");
             else
                 ShowToast(ToastKind.Error, "Часть маршрутов не удалена",
                     $"Не удалось удалить: {string.Join(", ", left.Select(r => r.Ip))}. Проверьте права администратора или удалите их командой route delete.");
-        }, cancelable: false);
-    }
-
-    // ---------- Ручной маршрут ----------
-
-    AdapterInfo _routeAdapter;
-
-    async Task RefreshRouteAdapters()
-    {
-        var ads = (await Task.Run(() => NetTools.GetAdapters())).Where(a => a.Gateway != null && a.Index > 0).ToList();
-        var keep = _routeAdapter?.Name;
-        var sel = ads.FirstOrDefault(a => a.Name == keep) ?? NetTools.GetPrimary(ads) ?? ads.FirstOrDefault();
-        RiotRouteAdapters.Children.Clear();
-        if (ads.Count == 0)
-        {
-            RiotRouteAdapters.Children.Add(Ui.T("Нет активных адаптеров со шлюзом.", 12.5, Ui.Muted));
-            _routeAdapter = null;
-            return;
-        }
-        foreach (var a in ads)
-        {
-            var rb = new RadioButton
-            {
-                Style = ChipStyle, GroupName = "routead", Content = $"{a.Name} · шлюз {a.Gateway}",
-                Tag = a, IsChecked = a == sel, ToolTip = a.Description
-            };
-            rb.Checked += (s, e) => _routeAdapter = (AdapterInfo)((FrameworkElement)s).Tag;
-            RiotRouteAdapters.Children.Add(rb);
-        }
-        _routeAdapter = sel;
-    }
-
-    async void RiotManualRoute_Click(object s, RoutedEventArgs e)
-    {
-        if (!NeedServer()) return;
-        await Exclusive("Ручной маршрут", async ct =>
-        {
-            if (_routeAdapter == null)
-            {
-                ShowToast(ToastKind.Warning, "Выберите адаптер", "Нет адаптера со шлюзом, через который можно проложить маршрут.");
-                return;
-            }
-            var host = _server.Host;
-            var ip = await NetTools.Resolve(host, true);
-            if (ip == null)
-            {
-                ShowToast(ToastKind.Error, "Адрес не определяется", "Не удалось получить IPv4-адрес сервера. Проверьте имя или задайте IP вручную.");
-                return;
-            }
-            var ips = ip.ToString();
-            if (Store.Routes().Any(r => r.Ip == ips))
-            {
-                await InfoAsync("Маршрут уже добавлен",
-                    $"Для {ips} уже есть маршрут, добавленный программой. Сначала отмените его кнопкой «Отменить маршруты».");
-                return;
-            }
-
-            var a = _routeAdapter;
-            int? cur = await NetTools.RouteInterface(ips);
-            bool same = cur != null && cur == a.Index;
-            var cmd = $"route -p add {ips} mask 255.255.255.255 {a.Gateway} metric 1 if {a.Index}";
-            var body =
-                $"Сервер: {host} ({ips})\n" +
-                $"Адаптер: {a.Name}, шлюз {a.Gateway}\n\n" +
-                $"Команда:\n{cmd}\n\n" +
-                (same ? "Внимание: сейчас трафик к этому адресу уже идёт через выбранный адаптер, поэтому маршрут ничего не изменит.\n\n" : "") +
-                "Маршрут постоянный и действует только на этот IP-адрес. У адресов облачных сервисов IP может меняться, а изменение маршрутизации не гарантирует снижения пинга. Отменить маршрут можно кнопкой «Отменить маршруты».";
-            if (!await ConfirmAsync("Проложить маршрут?", body, "Добавить маршрут", "Отмена", same)) return;
-
-            var add = await Shell.RunAsync(cmd, Elev.Required, ct);
-            if (!CheckResult(add, "Не удалось добавить маршрут", "Проверьте права администратора и повторите.")) return;
-
-            var routes = Store.Routes();
-            routes.Add(new SavedRoute { Host = host, Ip = ips, Gateway = a.Gateway, IfIndex = a.Index, Added = DateTime.Now });
-            Store.SaveRoutes(routes);
-            ShowToast(ToastKind.Success, "Маршрут добавлен", "Маршрут сохранён. Отменить его можно кнопкой «Отменить маршруты».");
         }, cancelable: false);
     }
 }

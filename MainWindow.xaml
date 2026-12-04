@@ -4,15 +4,15 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="onefixes" Width="1020" Height="700" MinWidth="900" MinHeight="620"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
-        Background="#0F0F12" Foreground="#ECECF1" FontSize="13"
-        FontFamily="Segoe UI" FontStyle="Italic" Icon="onefixes.ico"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" FontSize="13"
+        FontFamily="Segoe UI" FontStyle="Normal" Icon="onefixes.ico"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="60" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
     </shell:WindowChrome.WindowChrome>
 
-    <Grid x:Name="RootGrid" Background="#0F0F12">
+    <Grid x:Name="RootGrid" Background="{DynamicResource BgBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="60"/>
             <RowDefinition Height="*"/>
@@ -28,11 +28,11 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Width="26" Height="26" CornerRadius="8" Background="#8B7CF6">
+                <Border Width="26" Height="26" CornerRadius="8" Background="{DynamicResource AccentBrush}">
                     <Border.Effect>
-                        <DropShadowEffect Color="#8B7CF6" BlurRadius="14" ShadowDepth="0" Opacity="0.4"/>
+                        <DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="14" ShadowDepth="0" Opacity="0.4"/>
                     </Border.Effect>
-                    <TextBlock Text="1" FontWeight="Bold" FontStyle="Normal" FontSize="15" Foreground="#0F0F12"
+                    <TextBlock Text="1" FontWeight="Bold" FontStyle="Normal" FontSize="15" Foreground="{DynamicResource OnAccentBrush}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="onefixes" FontSize="16" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="10,0,0,0" VerticalAlignment="Center"/>
@@ -50,19 +50,19 @@
 
             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <Ellipse x:Name="HeaderSpin" Width="16" Height="16" Stroke="#8B7CF6" StrokeThickness="2"
+                <Ellipse x:Name="HeaderSpin" Width="16" Height="16" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
                          StrokeDashArray="6 16" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5"
                          Visibility="Collapsed" Margin="0,0,8,0">
                     <Ellipse.RenderTransform>
                         <RotateTransform/>
                     </Ellipse.RenderTransform>
                 </Ellipse>
-                <TextBlock x:Name="BusyText" Foreground="#8A8A99" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="BusyText" Foreground="{DynamicResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <Button x:Name="HeaderStop" Style="{StaticResource Btn}" Content="Остановить" Padding="10,5" FontSize="12"
                         Visibility="Collapsed" Margin="0,0,10,0" Click="HeaderStop_Click"/>
-                <Border Background="#17171C" CornerRadius="14" Padding="12,6" Margin="0,0,8,0">
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="12,6" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse x:Name="IndDot" Width="8" Height="8" Fill="#FBBF24" VerticalAlignment="Center"/>
+                        <Ellipse x:Name="IndDot" Width="8" Height="8" Fill="{DynamicResource WarnBrush}" VerticalAlignment="Center"/>
                         <TextBlock x:Name="IndText" Text="Проверка…" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -78,37 +78,37 @@
             <!-- ГЛАВНАЯ -->
             <ScrollViewer x:Name="PageHome" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
-                    <Border Background="#17171C" CornerRadius="16" Padding="28">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="16" Padding="28">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Интернет-соединение" Foreground="#8A8A99" FontSize="13"/>
+                                <TextBlock Text="Интернет-соединение" Foreground="{DynamicResource MutedBrush}" FontSize="13"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,22">
-                                    <Ellipse x:Name="HomeDot" Width="10" Height="10" Fill="#FBBF24" VerticalAlignment="Center">
+                                    <Ellipse x:Name="HomeDot" Width="10" Height="10" Fill="{DynamicResource WarnBrush}" VerticalAlignment="Center">
                                         <Ellipse.Effect>
-                                            <DropShadowEffect Color="#8B7CF6" BlurRadius="10" ShadowDepth="0" Opacity="0.0"/>
+                                            <DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="10" ShadowDepth="0" Opacity="0.0"/>
                                         </Ellipse.Effect>
                                     </Ellipse>
                                     <TextBlock x:Name="HomeStatus" Text="Проверка…" FontSize="28" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="12,0,0,0"/>
                                 </StackPanel>
                                 <UniformGrid Columns="4">
                                     <StackPanel Margin="0,0,20,0">
-                                        <TextBlock Text="IP-адрес" FontSize="11" Foreground="#8A8A99"/>
+                                        <TextBlock Text="IP-адрес" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                         <TextBlock x:Name="HomeIp" Text="—" FontSize="15" FontWeight="Medium" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,20,0">
-                                        <TextBlock Text="DNS-сервер" FontSize="11" Foreground="#8A8A99"/>
+                                        <TextBlock Text="DNS-сервер" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                         <TextBlock x:Name="HomeDns" Text="—" FontSize="15" FontWeight="Medium" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,20,0">
-                                        <TextBlock Text="Адаптер" FontSize="11" Foreground="#8A8A99"/>
+                                        <TextBlock Text="Адаптер" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                         <TextBlock x:Name="HomeAdapter" Text="—" FontSize="15" FontWeight="Medium" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Пинг" FontSize="11" Foreground="#8A8A99"/>
+                                        <TextBlock Text="Пинг" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                                         <TextBlock x:Name="HomePing" Text="—" FontSize="15" FontWeight="Medium" Margin="0,5,0,0"/>
                                     </StackPanel>
                                 </UniformGrid>
@@ -117,47 +117,47 @@
                                 <Button x:Name="HomeCheckBtn" Style="{StaticResource BtnAccent}" Content="Проверить соединение"
                                         Padding="24,15" FontSize="14" Click="HomeCheck_Click"/>
                                 <ProgressBar x:Name="HomeProgress" Margin="0,16,0,0"/>
-                                <TextBlock x:Name="HomeResult" Foreground="#8A8A99" FontSize="11.5" TextWrapping="Wrap" Margin="0,10,0,0"
+                                <TextBlock x:Name="HomeResult" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,10,0,0"
                                            Text="Нажмите, чтобы проверить шлюз, пинг и DNS."/>
                             </StackPanel>
                         </Grid>
                     </Border>
 
-                    <TextBlock Text="Инструменты" Foreground="#8A8A99" FontSize="12" Margin="2,26,0,10"/>
+                    <TextBlock Text="Инструменты" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="2,26,0,10"/>
                     <UniformGrid Columns="5">
                         <Button Style="{StaticResource CardBtn}" Click="CardDns_Click" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE774;" FontSize="20" Foreground="#8B7CF6"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE774;" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock Text="Смена DNS" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,16,0,3"/>
-                                <TextBlock Text="Cloudflare, Google, Quad9 или свой" FontSize="11.5" Foreground="#8A8A99" TextWrapping="Wrap"/>
+                                <TextBlock Text="Cloudflare, Google, Quad9 или свой" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource CardBtn}" Click="CardFlush_Click" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE74D;" FontSize="20" Foreground="#8B7CF6"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE74D;" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock Text="Очистка кэша" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,16,0,3"/>
-                                <TextBlock Text="Сбросить DNS-кэш" FontSize="11.5" Foreground="#8A8A99" TextWrapping="Wrap"/>
+                                <TextBlock Text="Сбросить DNS-кэш" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource CardBtn}" Click="CardPing_Click" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE916;" FontSize="20" Foreground="#8B7CF6"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE916;" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock Text="Проверка пинга" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,16,0,3"/>
-                                <TextBlock Text="Задержка, потери, jitter" FontSize="11.5" Foreground="#8A8A99" TextWrapping="Wrap"/>
+                                <TextBlock Text="Задержка, потери, jitter" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource CardBtn}" Click="CardRoute_Click" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE707;" FontSize="20" Foreground="#8B7CF6"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE707;" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock Text="Диагностика маршрута" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,16,0,3"/>
-                                <TextBlock Text="Трассировка до сервера" FontSize="11.5" Foreground="#8A8A99" TextWrapping="Wrap"/>
+                                <TextBlock Text="Трассировка до сервера" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource CardBtn}" Click="CardFix_Click">
                             <StackPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE90F;" FontSize="20" Foreground="#8B7CF6"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontStyle="Normal" Text="&#xE90F;" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock Text="Сетевые ошибки" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,16,0,3"/>
-                                <TextBlock Text="Найти причину проблемы" FontSize="11.5" Foreground="#8A8A99" TextWrapping="Wrap"/>
+                                <TextBlock Text="Найти причину проблемы" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
                     </UniformGrid>
@@ -168,32 +168,32 @@
             <ScrollViewer x:Name="PageDns" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
                     <TextBlock Text="DNS" FontSize="24" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}"/>
-                    <TextBlock Text="Изменения применяются к выбранному адаптеру средствами Windows (netsh)." Foreground="#8A8A99" Margin="0,4,0,22"/>
+                    <TextBlock Text="Изменения применяются к выбранному адаптеру средствами Windows (netsh)." Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,22"/>
 
-                    <TextBlock Text="Сетевой адаптер" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="Сетевой адаптер" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel x:Name="DnsAdapters"/>
 
-                    <Border Background="#17171C" CornerRadius="12" Padding="18" Margin="0,4,0,20">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,4,0,20">
                         <StackPanel>
                             <TextBlock Text="Текущие настройки" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,0,0,10"/>
-                            <TextBlock x:Name="DnsCur4" Foreground="#C9C9D6" TextWrapping="Wrap"/>
-                            <TextBlock x:Name="DnsCur6" Foreground="#C9C9D6" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock x:Name="DnsCur4" Foreground="{DynamicResource Text2Brush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="DnsCur6" Foreground="{DynamicResource Text2Brush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="DNS-сервер" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="DNS-сервер" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel x:Name="DnsProviders"/>
 
-                    <Border x:Name="DnsCustom" Background="#17171C" CornerRadius="12" Padding="18" Margin="0,2,0,16" Visibility="Collapsed">
+                    <Border x:Name="DnsCustom" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,2,0,16" Visibility="Collapsed">
                         <UniformGrid Columns="2">
-                            <StackPanel Margin="0,0,10,10"><TextBlock Text="IPv4 основной" FontSize="11" Foreground="#8A8A99" Margin="0,0,0,5"/><TextBox x:Name="DnsC1" Style="{StaticResource Field}" Tag="например, 1.1.1.1"/></StackPanel>
-                            <StackPanel Margin="0,0,0,10"><TextBlock Text="IPv4 запасной" FontSize="11" Foreground="#8A8A99" Margin="0,0,0,5"/><TextBox x:Name="DnsC2" Style="{StaticResource Field}" Tag="например, 1.0.0.1"/></StackPanel>
-                            <StackPanel Margin="0,0,10,0"><TextBlock Text="IPv6 основной" FontSize="11" Foreground="#8A8A99" Margin="0,0,0,5"/><TextBox x:Name="DnsC3" Style="{StaticResource Field}" Tag="например, 2606:4700:4700::1111"/></StackPanel>
-                            <StackPanel><TextBlock Text="IPv6 запасной" FontSize="11" Foreground="#8A8A99" Margin="0,0,0,5"/><TextBox x:Name="DnsC4" Style="{StaticResource Field}" Tag="например, 2606:4700:4700::1001"/></StackPanel>
+                            <StackPanel Margin="0,0,10,10"><TextBlock Text="IPv4 основной" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/><TextBox x:Name="DnsC1" Style="{StaticResource Field}" Tag="например, 1.1.1.1"/></StackPanel>
+                            <StackPanel Margin="0,0,0,10"><TextBlock Text="IPv4 запасной" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/><TextBox x:Name="DnsC2" Style="{StaticResource Field}" Tag="например, 1.0.0.1"/></StackPanel>
+                            <StackPanel Margin="0,0,10,0"><TextBlock Text="IPv6 основной" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/><TextBox x:Name="DnsC3" Style="{StaticResource Field}" Tag="например, 2606:4700:4700::1111"/></StackPanel>
+                            <StackPanel><TextBlock Text="IPv6 запасной" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/><TextBox x:Name="DnsC4" Style="{StaticResource Field}" Tag="например, 2606:4700:4700::1001"/></StackPanel>
                         </UniformGrid>
                     </Border>
 
-                    <TextBlock Text="Протокол" Foreground="#8A8A99" FontSize="12" Margin="0,4,0,8"/>
+                    <TextBlock Text="Протокол" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,8"/>
                     <WrapPanel>
                         <ToggleButton x:Name="DnsV4" Style="{StaticResource Chip}" Content="IPv4" IsChecked="True"/>
                         <ToggleButton x:Name="DnsV6" Style="{StaticResource Chip}" Content="IPv6" IsChecked="True"/>
@@ -211,17 +211,82 @@
             <ScrollViewer x:Name="PageRiot" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
                     <TextBlock Text="Игры · Riot Games" FontSize="24" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}"/>
-                    <TextBlock Text="Диагностика соединения с серверами VALORANT и League of Legends." Foreground="#8A8A99" Margin="0,4,0,22"/>
+                    <TextBlock Text="Диагностика соединения с серверами VALORANT и League of Legends." Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,22"/>
 
-                    <TextBlock Text="Игра" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="Игра" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel x:Name="RiotGames"/>
-                    <TextBlock Text="Регион" Foreground="#8A8A99" FontSize="12" Margin="0,4,0,8"/>
+                    <TextBlock Text="Регион" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,8"/>
                     <WrapPanel x:Name="RiotRegions"/>
-                    <TextBlock Text="Сервер" Foreground="#8A8A99" FontSize="12" Margin="0,4,0,8"/>
+                    <TextBlock Text="Сервер" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,8"/>
                     <WrapPanel x:Name="RiotServers"/>
-                    <TextBlock x:Name="RiotNote" Foreground="#8A8A99" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                    <TextBlock x:Name="RiotNote" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
-                    <Border Background="#17171C" CornerRadius="12" Padding="18" Margin="0,0,0,18">
+                    <!-- ПРИМЕНИТЬ СЕРВЕР -->
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,0,0,18">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="ApplyTitle" Text="Подключение к серверу" FontWeight="Bold" FontFamily="{StaticResource HeadFont}"/>
+                                    <TextBlock x:Name="ApplyStatus" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,12,0"/>
+                                </StackPanel>
+                                <Button x:Name="ApplyOffBtn" Grid.Column="1" Style="{StaticResource Btn}" Content="Отключить" Margin="0,0,10,0"
+                                        Visibility="Collapsed" Click="RiotDisconnect_Click"/>
+                                <Button x:Name="ApplyBtn" Grid.Column="2" Style="{StaticResource BtnAccent}" Content="Применить" Padding="30,11"
+                                        Click="RiotApply_Click"/>
+                            </Grid>
+                            <ProgressBar x:Name="ApplyProgress" Margin="0,14,0,0" Visibility="Collapsed"/>
+                            <StackPanel x:Name="ApplySteps" Margin="0,12,0,0"/>
+                            <Border x:Name="ApplyLive" Visibility="Collapsed" Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="14,12" Margin="0,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,18,0" MinWidth="120">
+                                        <TextBlock Text="Пинг до сервера" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                        <TextBlock x:Name="ApplyLivePing" Text="—" FontSize="22" FontWeight="Bold" FontFamily="{StaticResource HeadFont}" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="ApplyLiveSub" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Border x:Name="ApplySparkHost" Grid.Column="1" Height="52" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- МАРШРУТ ДО СЕРВЕРА -->
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="Маршрут до сервера" FontWeight="Bold" FontFamily="{StaticResource HeadFont}" Margin="0,0,0,6"/>
+                            <TextBlock Text="Выберите, через что идти трафику к серверу: системный путь, адаптер (в том числе VPN) или узел в нужном городе. Пинг справа обновляется в реальном времени. «Применить» прокладывает постоянный маршрут через выбранный путь, он сохраняется после перезагрузки и снимается кнопкой «Отключить»."
+                                       Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <StackPanel x:Name="RoutePaths"/>
+
+                            <TextBlock Text="Добавить узел (город и страна)" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,14,0,8"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="NodeCountry" Style="{StaticResource Field}" Margin="0,0,8,0" Tag="Страна (Германия)"/>
+                                <TextBox x:Name="NodeCity" Grid.Column="1" Style="{StaticResource Field}" Margin="0,0,8,0" Tag="Город (Франкфурт)"/>
+                                <TextBox x:Name="NodeHost" Grid.Column="2" Style="{StaticResource Field}" Margin="0,0,8,0" Tag="Адрес узла: IP или имя хоста"/>
+                                <Button Grid.Column="3" Style="{StaticResource Btn}" Content="Добавить узел" Click="NodeAdd_Click"/>
+                            </Grid>
+                            <TextBlock Text="Через какой адаптер идёт трафик на этот узел" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,6"/>
+                            <WrapPanel x:Name="NodeAdapters"/>
+                            <TextBlock Text="Узел — это адрес VPN или релей-сервера в нужном городе. Пинг до него измеряется напрямую, а при выборе узла маршрут прокладывается через привязанный адаптер (например, подключённый к этому городу VPN)."
+                                       FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,0,0,18">
                         <StackPanel>
                             <TextBlock Text="Свой адрес сервера" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,0,0,10"/>
                             <Grid>
@@ -238,16 +303,7 @@
                                 <Button Grid.Column="3" Style="{StaticResource Btn}" Content="Добавить" Click="RiotAdd_Click"/>
                                 <Button x:Name="RiotDel" Grid.Column="4" Style="{StaticResource Btn}" Content="Удалить выбранный" Margin="8,0,0,0" Click="RiotDel_Click"/>
                             </Grid>
-                            <TextBlock Text="Сюда можно вписать реальный адрес сервера вашего матча (см. «Монитор ресурсов → Сеть») — он добавится в список выбранной игры." FontSize="11" Foreground="#8A8A99" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="#17171C" CornerRadius="12" Padding="18" Margin="0,0,0,18">
-                        <StackPanel>
-                            <TextBlock Text="Ручной маршрут до сервера" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" Margin="0,0,0,6"/>
-                            <TextBlock Text="Выберите адаптер, через который Windows должна отправлять трафик к выбранному серверу. Маршрут постоянный: сохранится после перезагрузки, отменяется кнопкой «Отменить маршруты»." Foreground="#8A8A99" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                            <WrapPanel x:Name="RiotRouteAdapters"/>
-                            <Button Style="{StaticResource Btn}" Content="Проложить маршрут вручную" HorizontalAlignment="Left" Margin="0,4,0,0" Click="RiotManualRoute_Click"/>
+                            <TextBlock Text="Сюда можно вписать реальный адрес сервера вашего матча (см. «Монитор ресурсов → Сеть») — он добавится в список выбранной игры." FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
 
@@ -267,7 +323,7 @@
             <ScrollViewer x:Name="PageClean" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
                     <TextBlock Text="Очистка сети" FontSize="24" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}"/>
-                    <TextBlock Text="Каждое действие запускается отдельно и только по вашей команде." Foreground="#8A8A99" Margin="0,4,0,22"/>
+                    <TextBlock Text="Каждое действие запускается отдельно и только по вашей команде." Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,22"/>
                     <StackPanel x:Name="CleanList"/>
                 </StackPanel>
             </ScrollViewer>
@@ -276,9 +332,9 @@
             <ScrollViewer x:Name="PageTest" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
                     <TextBlock Text="Проверка соединения" FontSize="24" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}"/>
-                    <TextBlock Text="Реальные запросы: ICMP, TCP, DNS и tracert." Foreground="#8A8A99" Margin="0,4,0,22"/>
+                    <TextBlock Text="Реальные запросы: ICMP, TCP, DNS и tracert." Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,22"/>
 
-                    <TextBlock Text="Адрес для проверки" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="Адрес для проверки" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <TextBox x:Name="TestHost" Style="{StaticResource Field}" HorizontalAlignment="Left" Width="320" Margin="0,0,0,14" Text="1.1.1.1"/>
 
                     <WrapPanel>
@@ -297,11 +353,11 @@
             <ScrollViewer x:Name="PageTools" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
                     <TextBlock Text="Инструменты" FontSize="24" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}"/>
-                    <TextBlock Text="Информация об адаптерах и полезные действия." Foreground="#8A8A99" Margin="0,4,0,22"/>
+                    <TextBlock Text="Информация об адаптерах и полезные действия." Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,22"/>
 
-                    <TextBlock Text="Адаптер" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="Адаптер" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel x:Name="ToolsAdapters"/>
-                    <Border Background="#17171C" CornerRadius="12" Padding="18" Margin="0,2,0,18">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,2,0,18">
                         <StackPanel x:Name="ToolsInfo"/>
                     </Border>
 
@@ -321,20 +377,32 @@
             <ScrollViewer x:Name="PageSettings" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="32,10,32,90">
                     <TextBlock Text="Настройки" FontSize="24" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}"/>
-                    <TextBlock x:Name="SetVersion" Foreground="#8A8A99" Margin="0,4,0,22"/>
+                    <TextBlock x:Name="SetVersion" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,22"/>
 
-                    <TextBlock Text="Сервер для проверки пинга на главной" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="Тема оформления" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
+                    <WrapPanel x:Name="ThemePresets"/>
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18" Margin="0,2,0,22">
+                        <StackPanel>
+                            <TextBlock Text="Своя тема" FontWeight="Bold" FontFamily="{StaticResource HeadFont}" Margin="0,0,0,6"/>
+                            <TextBlock x:Name="ThemeHint" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"
+                                       Text="Впишите цвета в формате #RRGGBB: тема применяется сразу, остальные оттенки (карточки, линии, подсказки) подбираются автоматически. Поля показывают цвета выбранной темы, так что любой пресет можно взять за основу."/>
+                            <StackPanel x:Name="ThemeFields"/>
+                            <Button Style="{StaticResource Btn}" Content="Сбросить на «Фиолетовая ночь»" HorizontalAlignment="Left" Margin="0,6,0,0" Click="ThemeReset_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Сервер для проверки пинга на главной" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
                         <TextBox x:Name="SetPing" Style="{StaticResource Field}" Width="260"/>
                         <Button Style="{StaticResource Btn}" Content="Сохранить" Margin="10,0,0,0" Click="SetSave_Click"/>
                     </StackPanel>
 
-                    <TextBlock Text="Права администратора" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
-                    <TextBlock x:Name="SetAdminText" Foreground="#C9C9D6" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <TextBlock Text="Права администратора" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="SetAdminText" Foreground="{DynamicResource Text2Brush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                     <Button x:Name="SetAdminBtn" Style="{StaticResource Btn}" Content="Перезапустить от администратора"
                             HorizontalAlignment="Left" Margin="0,0,0,22" Click="SetAdmin_Click"/>
 
-                    <TextBlock Text="Данные программы" Foreground="#8A8A99" FontSize="12" Margin="0,0,0,8"/>
+                    <TextBlock Text="Данные программы" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <Button Style="{StaticResource Btn}" Content="Открыть папку данных" Margin="0,0,10,10" Click="SetFolder_Click"/>
                         <Button Style="{StaticResource Btn}" Content="Редактировать список серверов" Margin="0,0,10,10" Click="SetServers_Click"/>
@@ -348,7 +416,7 @@
 
         <!-- ПОДТВЕРЖДЕНИЕ -->
         <Grid x:Name="Overlay" Grid.RowSpan="2" Background="#B0000000" Visibility="Collapsed">
-            <Border Background="#17171C" BorderBrush="#2A2A33" BorderThickness="1" CornerRadius="16" Padding="26"
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="16" Padding="26"
                     Width="470" VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform>
                     <ScaleTransform x:Name="CfScale"/>
@@ -358,7 +426,7 @@
                 </Border.Effect>
                 <StackPanel>
                     <TextBlock x:Name="CfTitle" FontSize="17" FontWeight="Bold" FontStyle="Normal" FontFamily="{StaticResource HeadFont}" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="CfBody" Foreground="#B4B4C2" TextWrapping="Wrap" Margin="0,12,0,24" LineHeight="20"/>
+                    <TextBlock x:Name="CfBody" Foreground="{DynamicResource Text2Brush}" TextWrapping="Wrap" Margin="0,12,0,24" LineHeight="20"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="CfCancel" Style="{StaticResource Btn}" Content="Отмена" Margin="0,0,10,0" Click="CfCancel_Click"/>
                         <Button x:Name="CfOk" Style="{StaticResource BtnAccent}" Content="Продолжить" Click="CfOk_Click"/>

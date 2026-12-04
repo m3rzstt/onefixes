@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Onefixes;
 
@@ -9,6 +10,31 @@ public class ServerEntry
     public string Region { get; set; } = "";
     public string Name { get; set; } = "";
     public string Host { get; set; } = "";
+}
+
+/// <summary>Узел маршрута: город и страна, адрес для замера пинга и адаптер, через который к нему идёт трафик.</summary>
+public class RouteNode
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Country { get; set; } = "";
+    public string City { get; set; } = "";
+    public string Host { get; set; } = "";
+    public string Adapter { get; set; } = "";
+    [JsonIgnore]
+    public string Title => string.IsNullOrWhiteSpace(Country) ? City : string.IsNullOrWhiteSpace(City) ? Country : $"{Country} · {City}";
+}
+
+/// <summary>Сервер, к которому программа применила подключение кнопкой «Применить».</summary>
+public class ActiveConn
+{
+    public string Game { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Host { get; set; } = "";
+    public string Ip { get; set; } = "";
+    public string Via { get; set; } = "";
+    public string Gateway { get; set; } = "";
+    public bool Routed { get; set; }
+    public DateTime Since { get; set; }
 }
 
 public class AppSettings
@@ -23,6 +49,13 @@ public class AppSettings
     public bool DnsV4 { get; set; } = true;
     public bool DnsV6 { get; set; } = true;
     public string[] DnsCustom { get; set; } = new[] { "", "", "", "" };
+    // Оформление и маршрут
+    public string ThemeId { get; set; } = "violet";
+    public string[] CustomTheme { get; set; } = null;
+    public string RoutePath { get; set; } = "sys";
+    public List<RouteNode> RouteNodes { get; set; } = new();
+    public ActiveConn Active { get; set; } = null;
+
     public string LastRegion { get; set; } = "";
     public string LastServer { get; set; } = "";
     public string TestHost { get; set; } = "";
@@ -49,6 +82,7 @@ public class SavedRoute
     public string Gateway { get; set; } = "";
     public int IfIndex { get; set; }
     public DateTime Added { get; set; }
+    public bool Applied { get; set; }   // добавлен кнопкой «Применить» (заменяется при смене сервера)
 }
 
 /// <summary>Данные программы в %AppData%\onefixes: настройки, резервные копии DNS, маршруты, список серверов.</summary>

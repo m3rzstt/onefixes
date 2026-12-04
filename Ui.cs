@@ -8,16 +8,10 @@ namespace Onefixes;
 
 public static class Ui
 {
-    static Brush B(string hex)
-    {
-        var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex);
-        b.Freeze();
-        return b;
-    }
-
-    public static readonly Brush Text = B("#ECECF1"), Muted = B("#8A8A99"), Accent = B("#8B7CF6"),
-        Good = B("#4ADE80"), Bad = B("#F87171"), Warn = B("#FBBF24"),
-        Surface = B("#17171C"), Surface2 = B("#1E1E25"), Line = B("#2A2A33");
+    // Кисти общие с темой (Theme.cs): при смене темы меняется их Color, поэтому весь код-созданный UI обновляется сам.
+    public static readonly Brush Text = Theme.Text, Muted = Theme.Muted, Accent = Theme.Accent,
+        Good = Theme.Good, Bad = Theme.Bad, Warn = Theme.Warn,
+        Surface = Theme.Surface, Surface2 = Theme.Surface2, Line = Theme.Line;
 
     public static readonly FontFamily IconFont = new("Segoe MDL2 Assets");
     public static readonly FontFamily HeadFont = new("Bahnschrift, Segoe UI Semibold, Segoe UI");
@@ -37,13 +31,9 @@ public static class Ui
         };
         if (w.HasValue)
         {
-            // Жирный текст — это заголовок: особый шрифт, без курсива
+            // Жирный текст — это заголовок: особый шрифт
             t.FontWeight = w.Value >= FontWeights.SemiBold ? FontWeights.Bold : w.Value;
-            if (w.Value >= FontWeights.SemiBold)
-            {
-                t.FontFamily = HeadFont;
-                t.FontStyle = FontStyles.Normal;
-            }
+            if (w.Value >= FontWeights.SemiBold) t.FontFamily = HeadFont;
         }
         return t;
     }
@@ -52,7 +42,6 @@ public static class Ui
     {
         Text = glyph,
         FontFamily = IconFont,
-        FontStyle = FontStyles.Normal,
         FontSize = size,
         Foreground = fg ?? Accent,
         VerticalAlignment = VerticalAlignment.Center
@@ -167,19 +156,24 @@ public class Sparkline : FrameworkElement
 {
     readonly List<double?> _s = new();
 
-    static Pen MakePen(Brush b, double t)
-    {
-        var p = new Pen(b, t) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        p.Freeze();
-        return p;
-    }
+    // Перья не замораживаются: кисти темы меняют цвет на лету, и график должен перекрашиваться вместе с ними.
+    static Pen MakePen(Brush b, double t) =>
+        new Pen(b, t) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
 
     static readonly Pen LinePen = MakePen(Ui.Accent, 1.8);
     static readonly Pen LossPen = MakePen(Ui.Bad, 1.5);
     static readonly Pen BasePen = MakePen(Ui.Line, 1);
 
+    /// <summary>Сколько последних замеров хранить (0 — без ограничения).</summary>
+    public int Max { get; set; }
+
     public void Clear() { _s.Clear(); InvalidateVisual(); }
-    public void Add(double? v) { _s.Add(v); InvalidateVisual(); }
+    public void Add(double? v)
+    {
+        _s.Add(v);
+        if (Max > 0) while (_s.Count > Max) _s.RemoveAt(0);
+        InvalidateVisual();
+    }
 
     protected override void OnRender(DrawingContext dc)
     {

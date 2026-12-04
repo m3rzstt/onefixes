@@ -63,6 +63,8 @@ public partial class MainWindow : Window
         DnsC3.Text = c.Length > 2 ? c[2] : ""; DnsC4.Text = c.Length > 3 ? c[3] : "";
         BuildProviders();
         BuildRiot();
+        InitApplyUi();
+        BuildThemeUi();
         BuildClean();
         InitSettings();
         TestHost.Text = string.IsNullOrWhiteSpace(st.TestHost) ? st.PingTarget : st.TestHost;
@@ -75,7 +77,7 @@ public partial class MainWindow : Window
         await RefreshStatus();
         await RefreshDns();
         _ = PingDnsProviders();
-        _ = RefreshRouteAdapters();
+        _ = RefreshRoutePaths();
         await RefreshTools();
     }
 
@@ -154,11 +156,12 @@ public partial class MainWindow : Window
 
     void OnPageShown(string name)
     {
+        SyncLive(name);
         switch (name)
         {
             case "home": _ = RefreshStatus(); break;
             case "dns": _ = RefreshDns(); _ = PingDnsProviders(); break;
-            case "riot": _ = RefreshRouteAdapters(); break;
+            case "riot": ValidateActive(); UpdateActiveUi(); _ = RefreshRoutePaths(); break;
             case "tools": _ = RefreshTools(); break;
             case "settings": InitSettings(); break;
         }
@@ -184,7 +187,7 @@ public partial class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Top,
             Child = new TextBlock
             {
-                Text = glyph, FontFamily = Ui.IconFont, FontStyle = FontStyles.Normal, FontSize = 12, Foreground = brush,
+                Text = glyph, FontFamily = Ui.IconFont, FontSize = 12, Foreground = brush,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             }
         };
@@ -213,7 +216,7 @@ public partial class MainWindow : Window
 
         var card = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xE8, 0x1A, 0x1A, 0x21)),
+            Background = new SolidColorBrush(Color.FromArgb(0xEE, Theme.Surface2.Color.R, Theme.Surface2.Color.G, Theme.Surface2.Color.B)),
             BorderBrush = Ui.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
             Padding = new Thickness(14, 12, 8, 12), Margin = new Thickness(0, 8, 0, 0), MinWidth = 320,
             HorizontalAlignment = HorizontalAlignment.Center, Child = grid,
