@@ -84,7 +84,7 @@ public partial class MainWindow
 
             var btn = new Button
             {
-                Style = BtnStyle, Content = "Выполнить", Padding = new Thickness(20, 9),
+                Style = BtnStyle, Content = "Выполнить", Padding = new Thickness(20, 9, 20, 9),
                 VerticalAlignment = VerticalAlignment.Center
             };
             var act = a;
